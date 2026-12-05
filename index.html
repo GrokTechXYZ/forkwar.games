@@ -2,73 +2,69 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101211" />
-    <meta name="description" content="The quiet won't last. A world rooted in Tezos. Fork War. Coming soon." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#020308" />
+    <title>Fork War</title>
+    <meta name="description" content="Every fork is a war." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Fork War · The quiet won't last." />
-    <meta property="og:description" content="Athens remembers. The next cycle is coming. A world rooted in Tezos." />
+    <meta property="og:site_name" content="Fork War" />
+    <meta property="og:title" content="Fork War" />
+    <meta property="og:description" content="The chain has never split. The city is not so lucky." />
     <meta property="og:image" content="https://forkwar.games/social.jpg" />
-    <meta property="og:image:alt" content="Fork War. The quiet won't last. An ancient arena bearing the Tezos sigil." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A drowned neon city at night. A red forked tower stands at its centre. Fork War." />
     <meta property="og:url" content="https://forkwar.games/" />
-    <link rel="canonical" href="https://forkwar.games/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <title>Fork War · Coming Soon</title>
+    <link rel="canonical" href="https://forkwar.games/" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://api.tzkt.io" crossorigin />
+    <link rel="preload" href="./fonts/barlow-condensed-bold.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <div class="site-shell">
-      <div class="grain" aria-hidden="true"></div>
-      <header class="masthead">
-        <a class="brand" href="./" aria-label="Fork War home">
-          <svg viewBox="0 0 40 44" aria-hidden="true"><path d="M6 2v13l14 10v17M34 2v13L20 25M20 2v13"/></svg>
-          <span>FORK<span class="brand-war">WAR</span><small>GAMES</small></span>
-        </a>
-        <span class="header-note">EXPECT RESISTANCE.</span>
-        <div class="release"><i></i><span>IN DEVELOPMENT</span></div>
-      </header>
-
-      <main id="main">
-        <section class="hero" aria-labelledby="hero-title">
-          <div class="scene-wrap" id="scene-wrap">
-            <div class="scene-fallback" aria-hidden="true"></div>
-            <div id="battlefield" role="img" aria-label="A cinematic glimpse of distant combat, silhouettes and energy in an ancient arena with a Tezos sigil inlaid in its floor."></div>
-            <div class="scene-shade" aria-hidden="true"></div>
-            <div class="scene-vignette" aria-hidden="true"></div>
-          </div>
-
-          <div class="hero-copy">
-            <div class="eyebrow"><span class="tiny-cross">+</span> THE NEXT CYCLE IS COMING</div>
-            <h1 id="hero-title"><span>FORK</span><span class="war-line">WAR<span class="title-period">.</span></span></h1>
-            <p class="hero-tagline">The quiet<br>won’t last.</p>
-            <button class="watch-button" id="watch"><span class="play-icon" aria-hidden="true">▶</span><span>WATCH THE SIGNAL</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></button>
-            <div class="launch-note"><span class="small-diamond"></span> COMING SOON</div>
-          </div>
-
-          <div class="battle-label" aria-hidden="true"><span class="bracket">[</span><span>SIGNAL DETECTED<small>ORIGIN: ATHENS</small></span><span class="bracket">]</span></div>
-          <div class="scene-loading" id="scene-loading">ACQUIRING SIGNAL<span></span></div>
-
-          <div class="battle-hud" id="battle-hud">
-            <div class="hud-top"><span><i></i> <span id="sequence-label">INTERCEPTED TRANSMISSION</span></span><span id="sequence-number">00:00</span></div>
-            <div class="sequence-track"><div id="sequence-progress"></div></div>
-          </div>
-
-          <div class="cinema-heading" aria-hidden="true"><span>ATHENS REMEMBERS</span><strong>Even the rules<br>can be rewritten.</strong></div>
-          <button class="exit-cinema" id="exit-cinema" hidden><span aria-hidden="true">↙</span> BACK TO THE SURFACE</button>
-          <div class="scene-controls">
-            <button id="sound" class="icon-control" aria-label="Enable battle sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-5 4H3v6h3l5 4V5ZM16 9l5 6m0-6-5 6"/></svg><span>SOUND OFF</span></button>
-            <span class="control-divider"></span>
-            <button id="pause" class="icon-control" aria-label="Pause animation" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>PAUSE</span></button>
-          </div>
-        </section>
-      </main>
-
-      <footer class="footer">
-        <div class="footer-manifesto"><span>FW / 001</span><span class="tezos-origin"><img src="/src/tezos-mark.svg" alt="" width="11" height="16"> ROOTED IN TEZOS.</span></div>
-        <div class="footer-right"><span>STAY CLOSE.</span><svg viewBox="0 0 25 25" aria-hidden="true"><path d="M1 12.5h23M12.5 1v23M4 4l17 17M4 21 21 4"/></svg></div>
-      </footer>
+    <!-- 2YARkNDb4vvNob2Dfc3dL4Cb8AU8GAh1UKuk -->
+    <div class="city" aria-hidden="true">
+      <div class="frame" id="frame">
+        <img class="layer dark" src="./art/skyline-1600.webp" srcset="./art/skyline-900.webp 900w, ./art/skyline-1600.webp 1600w" sizes="max(100vw, 222vh)" width="1600" height="720" alt="" fetchpriority="high" />
+        <img class="layer lantern" src="./art/skyline-1600.webp" srcset="./art/skyline-900.webp 900w, ./art/skyline-1600.webp 1600w" sizes="max(100vw, 222vh)" width="1600" height="720" alt="" />
+        <img class="layer flash" id="flash" src="./art/skyline-1600.webp" srcset="./art/skyline-900.webp 900w, ./art/skyline-1600.webp 1600w" sizes="max(100vw, 222vh)" width="1600" height="720" alt="" />
+        <i class="core" id="core"></i>
+      </div>
+      <i class="veil"></i>
+      <canvas id="rain"></canvas>
     </div>
-    <noscript><p class="noscript">Fork War. The quiet won’t last. Rooted in Tezos. Coming soon. Enable JavaScript to watch the signal.</p></noscript>
+
+    <header class="top">
+      <a class="sigil" href="./" aria-label="Fork War">
+        <svg viewBox="0 0 40 44" aria-hidden="true"><path d="M8 3l9 19v19M32 3l-9 19v19"/><circle cx="20" cy="27" r="3.4"/></svg>
+      </a>
+      <button class="sound" id="sound" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="mute" d="m16 9 5 6m0-6-5 6"/></svg>
+        <span id="sound-label">Sound off</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <h1 class="title" id="title"><span class="t-fork">FORK</span> <span class="t-war">WAR</span></h1>
+      <p class="tag" id="tag">Every fork is a war.</p>
+      <p class="tx">
+        <span class="caret" aria-hidden="true">›</span>
+        <span class="tx-glyphs" id="tx-glyphs" aria-hidden="true"></span>
+        <span class="sr-only" id="tx-text"></span>
+      </p>
+    </main>
+
+    <footer class="foot">
+      <a class="block" id="block" href="https://tzkt.io/" target="_blank" rel="noopener noreferrer">
+        <img src="./tezos-mark.svg" alt="" width="11" height="16" />
+        <span class="sr-only">Latest Tezos block:</span>
+        <span id="level">Listening</span>
+      </a>
+      <p class="cipher" aria-hidden="true">2YARkNDb4vvNob2Dfc3dL4Cb8AU8GAh1UKuk</p>
+      <p class="quiet">No cookies. No tracking.</p>
+    </footer>
+
+    <noscript><p class="noscript">Fork War. Every fork is a war.</p></noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
