@@ -1,7 +1,8 @@
 import './style.css';
-import { watchHead } from './chain';
+import { watchHead, type Head } from './chain';
 import { createRain } from './sky';
 import { createSound } from './sound';
+import type { City } from './city';
 
 // One line per block. The chain picks it: line = block level mod the number of lines.
 const LINES = [
@@ -15,95 +16,139 @@ const LINES = [
   'Shielded, a sapling grows unseen.',
   'The chain has never split. The city is not so lucky.',
   'Bakers hold the gates. Twenty-four will pass.',
+  'Every block, the city grows a tower.',
+  'Every fork is a war.',
 ];
 
 const GLYPHS = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const body = document.body;
 
-// Text that resolves out of base58 noise, left to right with some scatter.
+// Text that resolves out of base58 noise.
 const running = new WeakMap<HTMLElement, number>();
 function decode(el: HTMLElement, text: string, ms = 1100) {
   cancelAnimationFrame(running.get(el) ?? 0);
   if (reduced.matches) { el.textContent = text; return; }
   const at = [...text].map((_, i) => (i / Math.max(1, text.length)) * 0.72 + Math.random() * 0.28);
-  const start = performance.now();
-  let tick = 0;
+  const start = performance.now(); let tick = 0;
   const step = (now: number) => {
     const t = (now - start) / ms;
     if (t >= 1) { el.textContent = text; return; }
-    if (now - tick > 45) {
-      tick = now;
-      el.textContent = [...text].map((c, i) => (c === ' ' || t >= at[i] ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
-    }
+    if (now - tick > 45) { tick = now; el.textContent = [...text].map((c, i) => (c === ' ' || t >= at[i] ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join(''); }
     running.set(el, requestAnimationFrame(step));
   };
   running.set(el, requestAnimationFrame(step));
 }
+const later = (ms: number, fn: () => void) => window.setTimeout(fn, reduced.matches ? 0 : ms);
 
 function showLine(index: number) {
   const line = LINES[((index % LINES.length) + LINES.length) % LINES.length];
-  $('tx-text').textContent = line;
-  decode($('tx-glyphs'), line, 1400);
+  $('tx-text').textContent = line; decode($('tx-glyphs'), line, 1400);
 }
-
-// A block lands: the city is lit for a moment, the fork's core pulses.
-function strike() {
-  if (reduced.matches) return;
-  for (const el of [$('flash'), $('core'), $('title')]) {
-    el.classList.remove('strike'); void el.offsetWidth; el.classList.add('strike');
-  }
-}
-
-// ── The city: rain, the lantern that follows the pointer ─────────────
-const rain = createRain($<HTMLCanvasElement>('rain'));
-const syncRain = () => rain.setRunning(!document.hidden && !reduced.matches);
-syncRain();
-reduced.addEventListener('change', syncRain);
-
-const frame = $('frame');
-let dim = 0;
-window.addEventListener('pointermove', (e) => {
-  if (reduced.matches) return;
-  const r = frame.getBoundingClientRect();
-  frame.style.setProperty('--mx', `${e.clientX - r.left}px`);
-  frame.style.setProperty('--my', `${e.clientY - r.top}px`);
-  frame.classList.add('lit');
-  clearTimeout(dim);
-  dim = window.setTimeout(() => frame.classList.remove('lit'), e.pointerType === 'mouse' ? 2400 : 1200);
-}, { passive: true });
 
 // ── Sound: off until asked ───────────────────────────────────────────
 const sound = createSound();
-const soundBtn = $('sound');
-soundBtn.addEventListener('click', async () => {
+$('sound').addEventListener('click', async () => {
   const on = await sound.setEnabled(!sound.enabled);
-  soundBtn.setAttribute('aria-pressed', String(on));
-  $('sound-label').textContent = on ? 'Sound on' : 'Sound off';
+  $('sound').setAttribute('aria-pressed', String(on)); $('sound-label').textContent = on ? 'Sound on' : 'Sound off';
 });
 
-document.addEventListener('visibilitychange', () => {
-  syncRain();
-  if (document.hidden) sound.suspend(); else sound.resume();
-});
+// ── The scene, or the still city when WebGL isn't there ──────────────
+let city: City | null = null;
+let fbFlash: () => void = () => {};
+function webgl2() { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } }
+function fallback() {
+  body.classList.add('still'); $('fallback').hidden = false;
+  const rain = createRain($<HTMLCanvasElement>('rain')); const sync = () => rain.setRunning(!document.hidden && !reduced.matches); sync(); document.addEventListener('visibilitychange', sync);
+  fbFlash = () => { if (reduced.matches) return; const f = $('fb-flash'); f.classList.remove('strike'); void f.offsetWidth; f.classList.add('strike'); };
+}
+async function start() {
+  if (!webgl2()) { fallback(); return; }
+  try {
+    await Promise.race([document.fonts.load('700 44px Display'), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
+    const { createCity } = await import('./city');
+    city = createCity($<HTMLCanvasElement>('scene'), { calm: reduced.matches });
+    body.classList.add('live');
+  } catch (e) { console.warn('3D city unavailable', e); fallback(); }
+}
+
+// ── The opening: the quiet, the strike, the name ─────────────────────
+function opening() {
+  body.classList.remove('booting');
+  if (reduced.matches) { body.classList.add('shown'); showLine(shown >= 0 ? shown : 0); return; }
+  city?.intro();
+  const omen = $('omen');
+  later(300, () => { omen.classList.add('on'); decode(omen, "THE QUIET WON'T LAST.", 1300); });
+  later(2300, () => { omen.classList.remove('on'); omen.classList.add('off'); fbFlash(); });
+  later(3000, () => { body.classList.add('shown'); showLine(shown >= 0 ? shown : 0); for (const el of document.querySelectorAll<HTMLElement>('.title [data-text]')) decode(el, el.dataset.text!, 900); });
+  later(3700, () => decode($('tag'), "The quiet won't last.", 1100));
+}
 
 // ── The chain ────────────────────────────────────────────────────────
-let shown = -1, offlineTimer = 0, offlineIndex = 0;
-watchHead((head, isNew) => {
-  clearInterval(offlineTimer); offlineTimer = 0;
-  const block = $<HTMLAnchorElement>('block');
-  $('level').textContent = head.level.toLocaleString('en-US');
-  block.href = `https://tzkt.io/${head.level}`;
-  block.classList.add('live');
-  if (head.level !== shown) { shown = head.level; showLine(head.level); }
-  if (isNew) { strike(); sound.toll(); }
-}, () => {
-  $('block').classList.remove('live');
-  if (shown < 0 && !offlineTimer) {
-    $('level').textContent = 'Listening';
-    showLine(0);
-    offlineTimer = window.setInterval(() => showLine(++offlineIndex), 9000);
+let shown = -1, offlineTimer = 0, offlineIndex = 0, proto = '';
+const head: Head = { level: 0, cycle: 0, hash: '', protocol: '' };
+const holo = () => city?.setHolo([head.level ? `BLOCK ${head.level.toLocaleString('en-US')}` : 'TEZOS MAINNET', head.cycle ? `CYCLE ${head.cycle}` : 'FORK WAR', proto ? `PROTOCOL ${proto.slice(0, 8)}` : 'TEZOS MAINNET', 'EVERY FORK IS A WAR']);
+function onHead(h: Head, isNew: boolean) {
+  clearInterval(offlineTimer); offlineTimer = 0; Object.assign(head, h);
+  $('hud-state').textContent = 'Live · Tezos mainnet'; body.classList.add('signal');
+  const lv = $<HTMLAnchorElement>('hud-level'); lv.textContent = h.level.toLocaleString('en-US'); lv.href = `https://tzkt.io/${h.level}`;
+  $('hud-cycle').textContent = String(h.cycle);
+  if (h.protocol && h.protocol !== proto) { proto = h.protocol; decode($('hud-proto'), `${h.protocol.slice(0, 8)}…`, 800); }
+  if (h.hash) decode($('hud-hash'), `${h.hash.slice(0, 8)}…${h.hash.slice(-5)}`, 700);
+  if (h.level !== shown) { shown = h.level; if (body.classList.contains('shown')) showLine(h.level); holo(); }
+  if (isNew) {
+    const res = city?.onBlock(h) ?? { lightning: Math.random() < 0.4 };
+    sound.toll(); if (res.lightning) fbFlash();
+    const hud = $('hud'); hud.classList.remove('tick'); void hud.offsetWidth; hud.classList.add('tick');
   }
+}
+watchHead(onHead, () => {
+  $('hud-state').textContent = 'Listening'; body.classList.remove('signal');
+  if (shown < 0 && !offlineTimer) offlineTimer = window.setInterval(() => showLine(++offlineIndex), 9000);
 });
 
-decode($('tag'), 'Every fork is a war.', 1500);
+// ── Hold to fork ─────────────────────────────────────────────────────
+const ring = $('fork-ring'), forkBtn = $('fork'), alert = $('alert'), big = $('alert-big'), small = $('alert-small');
+const RING = 2 * Math.PI * 44;
+let holding = false, level = 0, lockUntil = 0, msgTimer = 0, lastT = performance.now();
+function say(b: string, s: string, ms: number, kind: string) {
+  window.clearTimeout(msgTimer); big.textContent = b; big.dataset.text = b; small.textContent = s; alert.className = `alert on ${kind}`;
+  if (ms) msgTimer = window.setTimeout(() => { alert.className = 'alert'; }, ms);
+}
+function begin() { if (holding || performance.now() < lockUntil || !body.classList.contains('shown')) return; holding = true; body.classList.add('forking'); say('FORK DETECTED', 'Two chains. One city.', 0, 'is-fork'); }
+function release() {
+  if (!holding) return; holding = false; body.classList.remove('forking');
+  if (level > 0.15) say('CONSENSUS HOLDS', 'The fork found no stake. It dies here.', 2200, 'is-hold'); else alert.className = 'alert';
+}
+function loop(now: number) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  const was = level;
+  level = holding ? Math.min(1, level + dt / 1.9) : Math.max(0, level - dt * 2.6);
+  if (level !== was || level > 0) {
+    city?.setFork(reduced.matches ? level * 0.5 : level); sound.fork(level);
+    ring.style.strokeDashoffset = String(RING * (1 - level)); body.style.setProperty('--fork', level.toFixed(3));
+    if (holding) small.textContent = `Two chains. One city. ${Math.round(level * 100)}%`;
+  }
+  if (holding && level >= 1) {
+    holding = false; level = 0; lockUntil = now + 2200; body.classList.remove('forking'); sound.fork(0);
+    city?.snap(); sound.snap(); fbFlash(); body.classList.add('snapped'); window.setTimeout(() => body.classList.remove('snapped'), 900);
+    say('FORK REJECTED', 'Two thirds attested. Finality holds.', 2800, 'is-reject');
+  }
+}
+requestAnimationFrame(loop);
+forkBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); forkBtn.setPointerCapture(e.pointerId); begin(); });
+forkBtn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); begin(); } });
+forkBtn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') release(); });
+forkBtn.addEventListener('click', (e) => e.preventDefault());
+$('scene').addEventListener('pointerdown', (e) => { if (e.button === 0) begin(); });
+for (const ev of ['pointerup', 'pointercancel', 'blur'] as const) window.addEventListener(ev, release);
+forkBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// ── Pointer, visibility, motion ──────────────────────────────────────
+window.addEventListener('pointermove', (e) => city?.setPointer((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2), { passive: true });
+document.addEventListener('visibilitychange', () => { city?.setPaused(document.hidden); if (document.hidden) sound.suspend(); else sound.resume(); });
+reduced.addEventListener('change', () => city?.setCalm(reduced.matches));
+
+void start().then(opening);

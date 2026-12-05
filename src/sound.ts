@@ -62,8 +62,36 @@ export function createSound() {
     src.onended = () => { src.disconnect(); lp.disconnect(); g.disconnect(); };
   }
 
+  // Holding the fork: two detuned voices pulling apart, and static, rising with the hold.
+  let forkV: { a: OscillatorNode; b: OscillatorNode; src: AudioBufferSourceNode; f: BiquadFilterNode; g: GainNode } | undefined;
+  function fork(level: number) {
+    if (!ctx || !master) return;
+    const c = ctx, now = c.currentTime;
+    if (!forkV && level > 0.01 && enabled && noise) {
+      const a = c.createOscillator(), b = c.createOscillator(), src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      a.type = 'sawtooth'; b.type = 'sawtooth'; a.frequency.value = 73.42; b.frequency.value = 73.42; src.buffer = noise; src.loop = true;
+      f.type = 'bandpass'; f.Q.value = 1.4; g.gain.value = 0; a.connect(f); b.connect(f); src.connect(f); f.connect(g); g.connect(master);
+      a.start(); b.start(); src.start(); forkV = { a, b, src, f, g };
+    }
+    if (!forkV) return;
+    forkV.g.gain.setTargetAtTime(enabled ? level * 0.16 : 0, now, 0.05);
+    forkV.a.detune.setTargetAtTime(-level * 700, now, 0.05); forkV.b.detune.setTargetAtTime(level * 900, now, 0.05);
+    forkV.f.frequency.setTargetAtTime(180 + level * 2600, now, 0.05);
+    if (level <= 0.01) { const v = forkV; forkV = undefined; v.g.gain.setTargetAtTime(0, now, 0.04); window.setTimeout(() => { for (const n of [v.a, v.b, v.src]) { try { n.stop(); } catch { /* already stopped */ } n.disconnect(); } v.f.disconnect(); v.g.disconnect(); }, 400); }
+  }
+  // Consensus snaps the chains back together: one bright D major chord.
+  function snap() {
+    if (!enabled || !ctx || !master || ctx.state !== 'running') return;
+    const c = ctx, out = master, now = c.currentTime;
+    for (const [f, p] of [[587.33, 0.05], [739.99, 0.04], [880, 0.04], [1174.66, 0.03]] as const) {
+      const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(p, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+      o.connect(g); g.connect(out); o.start(now); o.stop(now + 2.3); o.onended = () => { o.disconnect(); g.disconnect(); };
+    }
+  }
+
   return {
-    setEnabled, toll,
+    setEnabled, toll, fork, snap,
     get enabled() { return enabled; },
     suspend() { void ctx?.suspend(); },
     resume() { if (enabled) void ctx?.resume(); },

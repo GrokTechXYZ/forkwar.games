@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#020308" />
     <title>Fork War</title>
-    <meta name="description" content="Every fork is a war." />
+    <meta name="description" content="The quiet won't last. Every fork is a war." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Fork War" />
     <meta property="og:title" content="Fork War" />
-    <meta property="og:description" content="The chain has never split. The city is not so lucky." />
+    <meta property="og:description" content="The quiet won't last." />
     <meta property="og:image" content="https://forkwar.games/social.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A drowned neon city at night. A red forked tower stands at its centre. Fork War." />
+    <meta property="og:image:alt" content="A drowned neon city at night under lightning. A red forked tower stands at its centre. Fork War." />
     <meta property="og:url" content="https://forkwar.games/" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://forkwar.games/" />
@@ -21,18 +21,14 @@
     <link rel="preconnect" href="https://api.tzkt.io" crossorigin />
     <link rel="preload" href="./fonts/barlow-condensed-bold.woff2" as="font" type="font/woff2" crossorigin />
   </head>
-  <body>
+  <body class="booting">
     <!-- 2YARkNDb4vvNob2Dfc3dL4Cb8AU8GAh1UKuk -->
-    <div class="city" aria-hidden="true">
-      <div class="frame" id="frame">
-        <img class="layer dark" src="./art/skyline-1600.webp" srcset="./art/skyline-900.webp 900w, ./art/skyline-1600.webp 1600w" sizes="max(100vw, 222vh)" width="1600" height="720" alt="" fetchpriority="high" />
-        <img class="layer lantern" src="./art/skyline-1600.webp" srcset="./art/skyline-900.webp 900w, ./art/skyline-1600.webp 1600w" sizes="max(100vw, 222vh)" width="1600" height="720" alt="" />
-        <img class="layer flash" id="flash" src="./art/skyline-1600.webp" srcset="./art/skyline-900.webp 900w, ./art/skyline-1600.webp 1600w" sizes="max(100vw, 222vh)" width="1600" height="720" alt="" />
-        <i class="core" id="core"></i>
-      </div>
-      <i class="veil"></i>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="fallback" id="fallback" aria-hidden="true" hidden>
+      <div class="fb-frame"><img class="fb-dark" src="./art/skyline-1600.webp" srcset="./art/skyline-900.webp 900w, ./art/skyline-1600.webp 1600w" sizes="max(100vw, 222vh)" alt="" /><img class="fb-flash" id="fb-flash" src="./art/skyline-1600.webp" srcset="./art/skyline-900.webp 900w, ./art/skyline-1600.webp 1600w" sizes="max(100vw, 222vh)" alt="" /></div>
       <canvas id="rain"></canvas>
     </div>
+    <i class="veil" aria-hidden="true"></i>
 
     <header class="top">
       <a class="sigil" href="./" aria-label="Fork War">
@@ -44,27 +40,44 @@
       </button>
     </header>
 
+    <section class="hud" id="hud" aria-label="Live Tezos signal">
+      <p class="hud-state"><i></i><span id="hud-state">Intercepting signal</span></p>
+      <dl>
+        <div><dt>Block</dt><dd><a id="hud-level" href="https://tzkt.io/" target="_blank" rel="noopener noreferrer">———</a></dd></div>
+        <div><dt>Cycle</dt><dd id="hud-cycle">——</dd></div>
+        <div><dt>Protocol</dt><dd id="hud-proto">——</dd></div>
+        <div class="hud-hash"><dt>Hash</dt><dd id="hud-hash">——</dd></div>
+      </dl>
+    </section>
+
+    <p class="omen" id="omen" aria-hidden="true"></p>
+
     <main class="stage">
-      <h1 class="title" id="title"><span class="t-fork">FORK</span> <span class="t-war">WAR</span></h1>
-      <p class="tag" id="tag">Every fork is a war.</p>
-      <p class="tx">
+      <p class="tx" id="tx">
         <span class="caret" aria-hidden="true">›</span>
-        <span class="tx-glyphs" id="tx-glyphs" aria-hidden="true"></span>
+        <span id="tx-glyphs" aria-hidden="true"></span>
         <span class="sr-only" id="tx-text"></span>
       </p>
+      <h1 class="title" id="title"><span class="t-fork" data-text="FORK">FORK</span> <span class="t-war" data-text="WAR">WAR</span></h1>
+      <p class="tag" id="tag">The quiet won't last.</p>
     </main>
 
+    <div class="fork-wrap">
+      <button class="fork-btn" id="fork" type="button" aria-describedby="fork-hint">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="44"/><circle class="ring" id="fork-ring" cx="50" cy="50" r="44"/><path class="glyph" d="M38 30l9 19v21M62 30l-9 19v21"/></svg>
+        <span class="sr-only">Attempt a fork</span>
+      </button>
+      <span class="fork-hint" id="fork-hint">Hold to fork</span>
+    </div>
+
+    <div class="alert" id="alert" role="status" aria-live="polite"><b id="alert-big" data-text=""></b><span id="alert-small"></span></div>
+
     <footer class="foot">
-      <a class="block" id="block" href="https://tzkt.io/" target="_blank" rel="noopener noreferrer">
-        <img src="./tezos-mark.svg" alt="" width="11" height="16" />
-        <span class="sr-only">Latest Tezos block:</span>
-        <span id="level">Listening</span>
-      </a>
       <p class="cipher" aria-hidden="true">2YARkNDb4vvNob2Dfc3dL4Cb8AU8GAh1UKuk</p>
       <p class="quiet">No cookies. No tracking.</p>
     </footer>
 
-    <noscript><p class="noscript">Fork War. Every fork is a war.</p></noscript>
+    <noscript><p class="noscript">Fork War. The quiet won't last.</p></noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

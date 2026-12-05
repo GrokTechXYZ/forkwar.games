@@ -1,6 +1,6 @@
 # Fork War · teaser
 
-The public page at https://forkwar.games/. One screen, on purpose: the game is not launched, so the page shows almost nothing. A drowned city at night, only its lights visible, and the red core of the Fork tower. Every new Tezos block lights the whole city for a moment, and one line of Tezos lore decodes beneath the name. No accounts, backend, cookies, analytics, wallet code or signup form.
+The public page at https://forkwar.games/. One screen, on purpose: the game is not launched, so the page shows a world, not a product. A real-time 3D drowned neon city at night under rain, with the Fork at its heart, driven by the live Tezos chain. No accounts, backend, cookies, analytics, wallet code or signup form.
 
 ## Develop
 
@@ -11,26 +11,24 @@ npm ci
 npm run dev
 ```
 
-`npm run build` type-checks and writes `dist/`. Asset paths are relative, so the same build works under the project URL or the custom domain.
+`npm run build` type-checks and writes `dist/`. Asset paths are relative, so the same build works under the project URL or the custom domain. three.js (0.186.1) is split into its own chunk, about 150 KB gzipped, loaded after the page shows.
 
 ## What the page does
 
-- **The chain drives it.** The footer reads the latest mainnet block from `https://api.tzkt.io/v1/head` every 6 seconds while the tab is visible, with no credentials and no referrer, and links to that block on TzKT. Each new block flashes the city and pulses the tower's core. The line under the title is chosen by the block: line = level mod 10, so everyone sees the same line at the same block. If TzKT can't be reached, the lines rotate on a timer and the footer says "Listening". This is the page's only request to another site.
-- **The lantern.** Moving a mouse or finger lights the city around it.
-- **Sound** is off until the visitor turns it on: a low D minor drone, and on each block a low bell with distant thunder. Synthesized in the browser; nothing is downloaded.
-- **Reduced motion** turns off the rain, the flashes, the drift, the lantern and the decoding; the words simply appear. The flash is two pulses inside 0.3 seconds, under the three-per-second limit, and its brightest frame is a dim night scene.
+- **The city** (`src/city.ts`) is generated in code: about 3,000 instanced towers with windows and neon drawn in their shader, a canal that mirrors them, the Fork with its red core and neon trim, drones, rooftop beacons, rain, a sky with lightning, bloom and film grain. No models or textures are downloaded.
+- **The opening.** "The quiet won't last." over the dark city, a lightning strike, the camera rises off the water, and the name decodes.
+- **The chain drives it.** The readout reads the latest mainnet block from `https://api.tzkt.io/v1/head` every 6 seconds while the tab is visible (block, cycle, protocol, hash), with no credentials and no referrer. Each new block sends a shockwave from the core across the water and the city, raises a new tower in the inner ring (picked by the block hash) with the block's number floating over it, and about four blocks in ten bring lightning. The line under the readout is chosen by the block: level mod 12. This is the page's only request to another site.
+- **Hold to fork.** Holding the button (or anywhere on the city) splits the world into two timelines, red and cyan, tearing apart. Hold long enough and consensus rejects the fork: a flash, a shockwave and "Fork rejected. Two thirds attested. Finality holds." Space or Enter on the button does the same from a keyboard.
+- **Sound** is off until the visitor turns it on: a low drone; on each block a bell with distant thunder; a detuned roar while forking; a chord when the fork is rejected. Synthesized in the browser.
+- **Reduced motion** keeps the city still: no opening, camera orbit, rain, lightning, glitch or decoding.
+- **Performance.** The resolution steps down by itself if frames take longer than 24 ms. Without WebGL 2 the page shows the still skyline with rain instead.
 - **The string in the footer** (and in a comment at the top of the page source) is base58, the alphabet Tezos uses for addresses. It decodes to a hint about how the first players get in.
 
 ## Art
 
-The only image is the game's Breach skyline, a path-traced render made by the game repository's own tracer (no generated art, no third-party assets). The game repository's `scripts/v2-art/landing-art.mjs` resizes it into `public/art/`, and `scripts/v2-art/landing-social.mjs` renders `public/social.jpg`. The game's `docs/RIGHTS.md` records both.
+The 3D city is code. The only images are the game's Breach skyline, a path-traced render made by the game repository's own tracer, used for the fallback, and `social.jpg`, a screenshot of the 3D teaser. The game repository's `scripts/v2-art/landing-art.mjs` makes `public/art/`, and `scripts/v2-art/landing-social.mjs` renders `public/social.jpg` from the running teaser. The game's `docs/RIGHTS.md` records them.
 
-| File | Source in the game repository |
-| --- | --- |
-| `art/skyline-1600.webp`, `art/skyline-900.webp` | `public/v2-art/breach-skyline.webp` |
-| `social.jpg` | Rendered from the skyline by `scripts/v2-art/landing-social.html` |
-
-The Tezos symbol in the footer is the header mark from https://tezos.com/. Fonts are served locally under their SIL Open Font Licenses, in `public/fonts/`.
+Fonts are served locally under their SIL Open Font Licenses, in `public/fonts/`.
 
 ## Publish
 
