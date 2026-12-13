@@ -10,13 +10,13 @@ const LINES = [
   'Two thirds attest. Two blocks later, nothing can undo it.',
   'Sign twice, and the accusers will find you.',
   'Athens. Babylon. Carthage. Every upgrade a city. Every city a new law.',
-  'Every proposal waits for a vote. Every vote waits for a baker.',
+  'The vote passed. You stayed up for the upgrade.',
   'What the rollups carry, the chain remembers.',
   'Some data only needs to be seen, not kept.',
   'Shielded, a sapling grows unseen.',
   'The chain has never split. The city is not so lucky.',
-  'Bakers hold the gates. Twenty-four will pass.',
-  'Every block, the city grows a tower.',
+  'No one saw you bring the baker back online. The city did.',
+  'For every block you baked in the dark, a window lights up.',
   'Every fork is a war.',
 ];
 
@@ -79,10 +79,10 @@ function opening() {
   if (reduced.matches) { body.classList.add('shown'); showLine(shown >= 0 ? shown : 0); return; }
   city?.intro();
   const omen = $('omen');
-  later(300, () => { omen.classList.add('on'); decode(omen, "THE QUIET WON'T LAST.", 1300); });
+  later(300, () => { omen.classList.add('on'); decode(omen, "YOU KEPT THE CHAIN ALIVE.", 1300); });
   later(2300, () => { omen.classList.remove('on'); omen.classList.add('off'); fbFlash(); });
   later(3000, () => { body.classList.add('shown'); showLine(shown >= 0 ? shown : 0); for (const el of document.querySelectorAll<HTMLElement>('.title [data-text]')) decode(el, el.dataset.text!, 900); });
-  later(3700, () => decode($('tag'), "The quiet won't last.", 1100));
+  later(3700, () => decode($('tag'), "It never forgot you.", 1100));
 }
 
 // ── The chain ────────────────────────────────────────────────────────
@@ -134,7 +134,7 @@ function loop(now: number) {
   if (holding && level >= 1) {
     holding = false; level = 0; lockUntil = now + 2200; body.classList.remove('forking'); sound.fork(0);
     city?.snap(); sound.snap(); fbFlash(); body.classList.add('snapped'); window.setTimeout(() => body.classList.remove('snapped'), 900);
-    say('FORK REJECTED', 'Two thirds attested. Finality holds.', 2800, 'is-reject');
+    say('FORK REJECTED', 'Two thirds attested. The lights stay on.', 2800, 'is-reject');
   }
 }
 requestAnimationFrame(loop);
