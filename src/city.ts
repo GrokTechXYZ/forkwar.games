@@ -10,6 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 export interface CityHead { level: number; cycle: number; hash: string; protocol?: string }
 export interface City {
   intro(): void;
+  skipIntro(): void;
   onBlock(head: CityHead): { lightning: boolean };
   setFork(v: number): void;
   snap(): void;
@@ -362,7 +363,7 @@ export function createCity(canvas: HTMLCanvasElement, opts: { calm: boolean }): 
   const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
 
   const pose = (t: number) => {
-    const k = introAt < 0 ? 1 : ease(clamp((t - introAt) / 6.5, 0, 1));
+    const k = introAt < 0 ? 1 : ease(clamp((t - introAt - 1) / 5.7, 0, 1));
     const portrait = camera.aspect < 0.8;
     const R = portrait ? 74 : 72, H = portrait ? 3.6 : 4.4;
     const ang = 0.55 + (calm ? 0 : t * 0.016) + px * 0.16;
@@ -372,7 +373,7 @@ export function createCity(canvas: HTMLCanvasElement, opts: { calm: boolean }): 
     camera.lookAt(0, ty, 0);
     SHARED.uTowerDir.value.set(-Math.sin(ang), -Math.cos(ang)).normalize();
     // fog lifts during the opening
-    SHARED.uFogD.value = lerp(0.05, 0.0072, ease(clamp(introAt < 0 ? 1 : (t - introAt) / 3.2, 0, 1)));
+    SHARED.uFogD.value = lerp(0.072, 0.0072, ease(clamp(introAt < 0 ? 1 : (t - introAt - 1.8) / 4, 0, 1)));
     const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); rainU.uCenter.value.copy(camera.position).addScaledVector(fwd, 26);
   };
 
@@ -414,7 +415,14 @@ export function createCity(canvas: HTMLCanvasElement, opts: { calm: boolean }): 
 
   return {
     stats: { frames, get pixelRatio() { return pr; } } as unknown as City['stats'],
-    intro() { introAt = calm ? -1 : time; if (!calm) { window.setTimeout(() => { strike('opening'); flicker(); coreKick = 1; }, 2300); } },
+    intro() {
+      introAt = calm ? -1 : time;
+      if (!calm) window.setTimeout(() => {
+        if (introAt < 0 || calm) return;
+        pulseT = 0; coreKick = 1;
+      }, 4850);
+    },
+    skipIntro() { introAt = -1; },
     onBlock(head) {
       pulseT = 0; coreKick = 1;
       const r = mulberry32(hashOf(head.hash || String(head.level)));

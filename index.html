@@ -50,7 +50,14 @@
       </dl>
     </section>
 
-    <p class="omen" id="omen" aria-hidden="true"></p>
+    <section class="prologue" id="prologue" aria-label="Opening transmission" hidden>
+      <div class="prologue-inner" aria-hidden="true">
+        <p class="prologue-mark" id="prologue-mark">TEZOS · NIGHT SHIFT</p>
+        <p class="prologue-line" id="prologue-line">Everyone else went to sleep.</p>
+        <span class="prologue-track"><i></i></span>
+      </div>
+      <button class="skip" id="skip" type="button">Skip intro <span aria-hidden="true">↗</span></button>
+    </section>
 
     <main class="stage">
       <p class="tx" id="tx">
@@ -67,10 +74,15 @@
         <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="44"/><circle class="ring" id="fork-ring" cx="50" cy="50" r="44"/><path class="glyph" d="M38 30l9 19v21M62 30l-9 19v21"/></svg>
         <span class="sr-only">Attempt a fork</span>
       </button>
-      <span class="fork-hint" id="fork-hint">Hold to fork</span>
+      <span class="fork-hint" id="fork-hint">Hold to split the city</span>
     </div>
 
-    <div class="alert" id="alert" role="status" aria-live="polite"><b id="alert-big" data-text=""></b><span id="alert-small"></span></div>
+    <div class="alert" id="alert">
+      <p class="verdict-label" id="verdict-label"></p>
+      <b id="alert-big" data-text=""></b><span id="alert-small"></span>
+      <div class="votes" id="votes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="sr-only" id="alert-live" role="status" aria-live="polite"></p>
+    </div>
 
     <footer class="foot">
       <p class="cipher" aria-hidden="true">2YARkNDb4vvNob2Dfc3dL4Cb8AU8GAh1UKuk</p>

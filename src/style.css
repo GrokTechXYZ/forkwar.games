@@ -134,3 +134,42 @@ p,h1,dl,dd{margin:0}
   #scene,.hud,.tx,.title,.tag,.fork-wrap{transition:none}
   .caret,.signal .hud-state i,.fork-btn::after,.alert.is-fork b::before,.alert.is-fork b::after{animation:none}
 }
+
+/* The city remembers: an intercepted message before the lights come up. */
+.prologue[hidden]{display:none}
+.prologue{display:grid;place-items:center;position:fixed;inset:0;z-index:2;
+  padding:var(--gutter);text-align:center;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 44%,rgba(1,4,11,.22) 0%,rgba(1,3,9,.72) 56%,#020308 105%);
+  transition:background .55s}
+.prologue[data-beat="1"]{background-color:rgba(2,3,8,.78)}
+.prologue[data-beat="2"]{background-color:rgba(2,3,8,.48)}
+.prologue[data-beat="3"]{background-color:rgba(2,3,8,.16)}
+.prologue-inner{transform:translateY(-7vh);width:min(850px,100%);padding:14px}
+.prologue-mark,.verdict-label{font:600 clamp(10px,1.3vw,13px)/1.5 var(--mono);letter-spacing:.32em;color:#9be9f2;text-transform:uppercase}
+.prologue-mark::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:1.2em;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.prologue-line{font:700 clamp(45px,8.3vw,115px)/.88 var(--display);max-width:16ch;margin:19px auto 26px;
+  letter-spacing:.017em;text-transform:uppercase;color:#f3f7ff;text-wrap:balance;text-shadow:0 0 36px rgba(16,132,165,.28),0 4px 20px #020308}
+.prologue-line.in{animation:receive .5s cubic-bezier(.17,.7,.23,1) both}
+@keyframes receive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.prologue-track{display:block;width:100px;height:1px;background:#344053;margin:0 auto}
+.prologue-track i{display:block;height:1px;background:var(--cyan);box-shadow:0 0 9px var(--cyan);transition:width .4s;width:33.333%}
+.prologue[data-beat="2"] .prologue-track i{width:66.667%}
+.prologue[data-beat="3"] .prologue-track i{width:100%}
+.skip{pointer-events:auto;position:absolute;right:var(--gutter);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 42px);
+  min-height:48px;padding:0 14px;border:1px solid #59647a;border-radius:3px;color:#e3e9f3;background:#080d18;
+  font:600 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.skip:hover{border-color:var(--cyan);color:#fff}
+.skip span{color:var(--cyan);margin-left:.5em}
+.opening .top{z-index:3}
+.opening .hud,.opening .fork-wrap,.opening .stage{visibility:hidden}
+.alert .verdict-label{margin-bottom:8px}
+.alert.is-reject b{color:#fff3dd;text-shadow:0 0 28px #b97435,0 4px 25px #100704}
+.alert.is-reject .verdict-label{color:#ffc980}
+.alert.is-reject span:not(.sr-only){color:#ffe1b5}
+.votes{display:flex;gap:clamp(3px,1vw,6px);margin-top:13px}
+.votes i{display:block;width:clamp(12px,2vw,25px);height:4px;border:1px solid #5d687b;background:#111828}
+.votes i.filled{background:#7ae5f3;border-color:#7ae5f3;box-shadow:0 0 13px #408ea5}
+.is-reject .votes i.filled{background:#ffd187;border-color:#ffd187;box-shadow:0 0 13px #ad7037}
+.snapped .veil{background:radial-gradient(ellipse at 50% 55%,rgba(254,169,80,.16),transparent 72%),linear-gradient(0deg,rgba(2,3,8,.86),transparent 42%)}
+@media(max-height:540px){.prologue-inner{transform:none}.prologue-line{font-size:clamp(32px,7vw,65px);margin:11px auto 15px}.skip{bottom:max(12px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.prologue,.prologue-track i{transition:none}.prologue-line.in{animation:none}}

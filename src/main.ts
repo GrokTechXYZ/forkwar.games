@@ -73,17 +73,52 @@ async function start() {
   } catch (e) { console.warn('3D city unavailable', e); fallback(); }
 }
 
-// ── The opening: the quiet, the strike, the name ─────────────────────
-function opening() {
-  body.classList.remove('booting');
-  if (reduced.matches) { body.classList.add('shown'); showLine(shown >= 0 ? shown : 0); return; }
-  city?.intro();
-  const omen = $('omen');
-  later(300, () => { omen.classList.add('on'); decode(omen, "YOU KEPT THE CHAIN ALIVE.", 1300); });
-  later(2300, () => { omen.classList.remove('on'); omen.classList.add('off'); fbFlash(); });
-  later(3000, () => { body.classList.add('shown'); showLine(shown >= 0 ? shown : 0); for (const el of document.querySelectorAll<HTMLElement>('.title [data-text]')) decode(el, el.dataset.text!, 900); });
-  later(3700, () => decode($('tag'), "It never forgot you.", 1100));
+// ── Opening transmission: the night shift, the signal, the city ──
+const prologue = $('prologue'), skip = $<HTMLButtonElement>('skip');
+const beats = [
+  ['01 / NIGHT SHIFT', 'Everyone else went to sleep.'],
+  ['02 / TEZOS', 'You stayed for the next block.'],
+  ['03 / SIGNAL RESTORED', 'You kept the chain alive.'],
+] as const;
+const introTimers: number[] = [];
+let revealed = false;
+function reveal(skipMotion: boolean, moveFocus = false) {
+  if (revealed) return;
+  revealed = true;
+  introTimers.forEach(window.clearTimeout);
+  if (skipMotion) city?.skipIntro();
+  body.classList.remove('opening', 'booting');
+  body.classList.add('shown');
+  prologue.hidden = true;
+  showLine(shown >= 0 ? shown : 0);
+  if (!skipMotion && !reduced.matches) {
+    for (const el of document.querySelectorAll<HTMLElement>('.title [data-text]')) decode(el, el.dataset.text!, 770);
+    decode($('tag'), 'It never forgot you.', 760);
+    fbFlash();
+    sound.toll();
+  }
+  if (moveFocus) $('fork').focus({preventScroll:true});
 }
+function opening() {
+  if (revealed || reduced.matches) { reveal(true); return; }
+  prologue.hidden = false;
+  body.classList.add('opening');
+  city?.intro();
+  const play = (n: number) => {
+    prologue.dataset.beat = String(n + 1);
+    $('prologue-mark').textContent = beats[n][0];
+    const line = $('prologue-line'); line.textContent = beats[n][1];
+    line.classList.remove('in'); void line.offsetWidth; line.classList.add('in');
+  };
+  play(0);
+  introTimers.push(window.setTimeout(() => play(1), 1700), window.setTimeout(() => play(2), 3400),
+    window.setTimeout(() => reveal(false), 5300));
+}
+skip.addEventListener('click', () => reveal(true, true));
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !prologue.hidden) reveal(true, true);
+});
+reduced.addEventListener('change', () => { if (reduced.matches && !revealed) reveal(true); });
 
 // ── The chain ────────────────────────────────────────────────────────
 let shown = -1, offlineTimer = 0, offlineIndex = 0, proto = '';
@@ -110,13 +145,19 @@ watchHead(onHead, () => {
 
 // ── Hold to fork ─────────────────────────────────────────────────────
 const ring = $('fork-ring'), forkBtn = $('fork'), alert = $('alert'), big = $('alert-big'), small = $('alert-small');
+const votes = [...$('votes').querySelectorAll('i')];
+const voteFill = (n: number) => votes.forEach((v, i) => v.classList.toggle('filled', i < n));
 const RING = 2 * Math.PI * 44;
 let holding = false, level = 0, lockUntil = 0, msgTimer = 0, lastT = performance.now();
 function say(b: string, s: string, ms: number, kind: string) {
-  window.clearTimeout(msgTimer); big.textContent = b; big.dataset.text = b; small.textContent = s; alert.className = `alert on ${kind}`;
+  window.clearTimeout(msgTimer);
+  big.textContent = b; big.dataset.text = b; small.textContent = s;
+  $('verdict-label').textContent = kind === 'is-reject' ? 'FORK REJECTED / FINALITY HOLDS' : 'SIMULATED QUORUM';
+  $('alert-live').textContent = b + '. ' + s;
+  alert.className = `alert on ${kind}`;
   if (ms) msgTimer = window.setTimeout(() => { alert.className = 'alert'; }, ms);
 }
-function begin() { if (holding || performance.now() < lockUntil || !body.classList.contains('shown')) return; holding = true; body.classList.add('forking'); say('FORK DETECTED', 'Two chains. One city.', 0, 'is-fork'); }
+function begin() { if (holding || performance.now() < lockUntil || !body.classList.contains('shown')) return; holding = true; voteFill(0); body.classList.add('forking'); say('CITY DIVIDED', 'Can the bakers bring it back?', 0, 'is-fork'); }
 function release() {
   if (!holding) return; holding = false; body.classList.remove('forking');
   if (level > 0.15) say('CONSENSUS HOLDS', 'The fork found no stake. It dies here.', 2200, 'is-hold'); else alert.className = 'alert';
@@ -129,12 +170,13 @@ function loop(now: number) {
   if (level !== was || level > 0) {
     city?.setFork(reduced.matches ? level * 0.5 : level); sound.fork(level);
     ring.style.strokeDashoffset = String(RING * (1 - level)); body.style.setProperty('--fork', level.toFixed(3));
-    if (holding) small.textContent = `Two chains. One city. ${Math.round(level * 100)}%`;
+    if (holding) voteFill(Math.floor(level * 8));
   }
   if (holding && level >= 1) {
     holding = false; level = 0; lockUntil = now + 2200; body.classList.remove('forking'); sound.fork(0);
     city?.snap(); sound.snap(); fbFlash(); body.classList.add('snapped'); window.setTimeout(() => body.classList.remove('snapped'), 900);
-    say('FORK REJECTED', 'Two thirds attested. The lights stay on.', 2800, 'is-reject');
+    voteFill(8);
+    say('THE LIGHTS STAY ON', 'Two thirds attested. You kept it alive.', 3900, 'is-reject');
   }
 }
 requestAnimationFrame(loop);
